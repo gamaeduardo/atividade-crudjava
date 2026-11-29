@@ -1,59 +1,42 @@
-# FrontendAngular
+# Frontend Angular 22 — Sistema de Mudanças
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.5.
+Interface Angular 22 standalone que consome a API REST do back-end Spring Boot
+(`../api`) na porta 8080.
 
-## Development server
+## O que está implementado
 
-To start a local development server, run:
+- Model `Cliente` em `src/app/models/cliente.model.ts`;
+- Service `ClienteApiService` com `@Injectable({ providedIn: 'root' })` e CRUD
+  completo em `src/app/services/cliente.ts`;
+- Componente `Clientes` com listagem, filtro local, cadastro, edição e exclusão
+  em `src/app/clientes/`;
+- `HttpClient` habilitado em `src/app/app.config.ts`;
+- Proxy de desenvolvimento em `proxy.conf.json`.
 
-```bash
-ng serve
-```
+## Como executar
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Na pasta `frontend-angular`:
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+Acesse <http://127.0.0.1:4200>.
 
-To build the project run:
+O script `start` executa:
 
 ```bash
-ng build
+ng serve --host 127.0.0.1 --port 4200 --proxy-config proxy.conf.json
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+O proxy encaminha as chamadas de `/clienteapi` para
+`http://127.0.0.1:8080`, onde o Spring Boot deve estar rodando.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Build de produção
 
 ```bash
-ng test
+npm run build
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Os arquivos são gerados em `dist/frontend-angular`.
