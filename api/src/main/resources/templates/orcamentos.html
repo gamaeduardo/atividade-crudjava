@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orçamentos | Sistema de Mudanças</title>
+    <link
+      rel="stylesheet"
+      th:href="@{/css/estilos.css}"
+      href="/css/estilos.css"
+    />
+  </head>
+  <body>
+    <main class="container">
+      <header class="cabecalho">
+        <div>
+          <h1>Orçamentos</h1>
+        </div>
+        <div class="cabecalho-acoes">
+          <a class="botao extra" th:href="@{/orcamentos/novo}"
+            >+ Novo orçamento</a
+          >
+        </div>
+      </header>
+
+      <div th:replace="~{fragments/nav :: nav('orcamentos')}"></div>
+
+      <div
+        class="aviso sucesso"
+        role="status"
+        th:if="${mensagem}"
+        th:text="${mensagem}"
+      >
+        Orçamento salvo.
+      </div>
+      <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">
+        Ocorreu um erro.
+      </div>
+
+      <section class="painel">
+        <div class="barra">
+          <div>
+            <h2>Orçamentos cadastrados</h2>
+            <p>
+              <span th:text="${#lists.size(orcamentos)}">0</span> registro(s)
+            </p>
+          </div>
+          <div class="acoes-barra">
+            <input
+              id="pesquisarOrcamentos"
+              type="search"
+              placeholder="Pesquisar"
+              aria-label="Pesquisar orçamentos"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="tabela-rolagem">
+          <table aria-label="Orçamentos cadastrados">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Endereço de destino</th>
+                <th>Valor estimado</th>
+                <th>Data do orçamento</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="linha-orcamento" th:each="orcamento : ${orcamentos}">
+                <td class="id" th:text="${orcamento.idOrcamento}">1</td>
+                <td
+                  class="destaque"
+                  th:text="${nomesClientes[orcamento.idCliente] != null ? nomesClientes[orcamento.idCliente] : 'Cliente #' + orcamento.idCliente}"
+                >
+                  Nome do cliente
+                </td>
+                <td th:text="${orcamento.enderecoDestino}">
+                  Endereço de destino
+                </td>
+                <td
+                  th:text="|R$ ${#numbers.formatDecimal(orcamento.valorEstimado, 1, 2)}|"
+                >
+                  R$ 0,00
+                </td>
+                <td
+                  th:text="${orcamento.dataOrcamento != null ? #strings.replace(orcamento.dataOrcamento.toString(), 'T', ' ') : '-'}"
+                >
+                  01/12/2026 09:00
+                </td>
+                <td class="acoes">
+                  <a
+                    class="link"
+                    th:href="@{/orcamentos/editar/{id}(id=${orcamento.idOrcamento})}"
+                    >Editar</a
+                  >
+                  <form
+                    th:action="@{/orcamentos/excluir/{id}(id=${orcamento.idOrcamento})}"
+                    method="post"
+                    onsubmit="return confirm('Excluir este orçamento?');"
+                  >
+                    <button class="link perigo" type="submit">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="vazio" th:if="${#lists.isEmpty(orcamentos)}">
+            Nenhum orçamento cadastrado.
+          </p>
+          <p id="semResultadoOrcamentos" class="vazio" hidden>
+            Nenhum orçamento encontrado para a pesquisa.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const pesquisaOrcamentos = document.getElementById("pesquisarOrcamentos");
+      const linhasOrcamentos = Array.from(
+        document.querySelectorAll(".linha-orcamento"),
+      );
+      const semResultadoOrcamentos = document.getElementById(
+        "semResultadoOrcamentos",
+      );
+
+      pesquisaOrcamentos.addEventListener("input", function () {
+        const termo = this.value.trim().toLowerCase();
+        let visiveis = 0;
+
+        linhasOrcamentos.forEach(function (linha) {
+          const colunas = linha.querySelectorAll("td");
+          const texto = [colunas[1], colunas[2], colunas[3], colunas[4]]
+            .map(function (coluna) {
+              return coluna ? coluna.textContent : "";
+            })
+            .join(" ")
+            .toLowerCase();
+
+          const corresponde = texto.includes(termo);
+          linha.hidden = !corresponde;
+
+          if (corresponde) {
+            visiveis++;
+          }
+        });
+
+        semResultadoOrcamentos.hidden =
+          visiveis !== 0 || linhasOrcamentos.length === 0;
+      });
+
+      document
+        .getElementById("atualizarOrcamentos")
+        .addEventListener("click", function () {
+          location.reload();
+        });
+    </script>
+  </body>
+</html>

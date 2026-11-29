@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sistema de Mudanças</title>
+    <link
+      rel="stylesheet"
+      th:href="@{/css/estilos.css}"
+      href="/css/estilos.css"
+    />
+  </head>
+  <body>
+    <main class="container">
+      <header class="cabecalho">
+        <div>
+          <h1>Sistema de Mudanças</h1>
+        </div>
+        <div class="cabecalho-acoes">
+          <a class="botao extra" th:href="@{/clientes/novo}">+ Novo cliente</a>
+          <a class="botao principal" th:href="@{/orcamentos/novo}"
+            >+ Novo orçamento</a
+          >
+        </div>
+      </header>
+
+      <div th:replace="~{fragments/nav :: nav('inicio')}"></div>
+
+      <section class="grade">
+        <a class="cartao" th:href="@{/clientes}">
+          <span class="numero" th:text="${totalClientes}">0</span>
+          <span class="rotulo">Clientes</span>
+          <span class="seta">Gerenciar clientes →</span>
+        </a>
+        <a class="cartao" th:href="@{/orcamentos}">
+          <span class="numero" th:text="${totalOrcamentos}">0</span>
+          <span class="rotulo">Orçamentos</span>
+          <span class="seta">Gerenciar orçamentos →</span>
+        </a>
+        <a class="cartao" th:href="@{/mudancas}">
+          <span class="numero" th:text="${totalMudancas}">0</span>
+          <span class="rotulo">Mudanças</span>
+          <span class="seta">Gerenciar mudanças →</span>
+        </a>
+      </section>
+    </main>
+  </body>
+</html>

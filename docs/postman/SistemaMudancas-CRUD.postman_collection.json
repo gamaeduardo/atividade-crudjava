@@ -1,0 +1,461 @@
+{
+  "info": {
+    "name": "Sistema de Mudanças - CRUD completo (execução automática)",
+    "description": "Coleção autoexecutável para validar os endpoints REST de clientes, orçamentos e mudanças.\n\nOrdem de execução:\n1. Cria o cliente e guarda o ID em {{clienteId}}.\n2. Cria o orçamento usando {{clienteId}} e guarda o ID em {{orcamentoId}}.\n3. Cria a mudança usando {{orcamentoId}} e guarda o ID em {{mudancaId}}.\n4. Exclui na ordem inversa (mudança, orçamento e cliente).\n\nAntes de executar, inicie a API:\n  cd api\n  ./mvnw spring-boot:run\n\nA variável baseUrl aponta para http://localhost:8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "clienteId",
+      "value": ""
+    },
+    {
+      "key": "orcamentoId",
+      "value": ""
+    },
+    {
+      "key": "mudancaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Criar cliente (POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const cliente = pm.response.json();",
+                  "pm.test('ID do cliente gerado', () => pm.expect(cliente.idCliente).to.be.a('number'));",
+                  "pm.collectionVariables.set('clienteId', cliente.idCliente);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCliente\": \"Ana Souza\",\n  \"cpf\": \"12345678901\",\n  \"telefone\": \"(11) 99999-1111\",\n  \"enderecoOrigem\": \"Rua das Flores, 100 - São Paulo/SP\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clienteapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["clienteapi"]
+            },
+            "description": "Retorna 201 Created com o cliente e o ID gerado."
+          }
+        },
+        {
+          "name": "Listar clientes (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista de clientes', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clienteapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["clienteapi"]
+            }
+          }
+        },
+        {
+          "name": "Buscar cliente por ID (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Cliente correto', () => pm.expect(pm.response.json().idCliente).to.eql(pm.collectionVariables.get('clienteId')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clienteapi/{{clienteId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["clienteapi", "{{clienteId}}"]
+            }
+          }
+        },
+        {
+          "name": "Atualizar cliente (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Nome atualizado', () => pm.expect(pm.response.json().nomeCliente).to.eql('Ana Souza Lima'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCliente\": \"Ana Souza Lima\",\n  \"cpf\": \"12345678901\",\n  \"telefone\": \"(11) 98888-4444\",\n  \"enderecoOrigem\": \"Rua das Flores, 120 - São Paulo/SP\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clienteapi/{{clienteId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["clienteapi", "{{clienteId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orçamentos",
+      "item": [
+        {
+          "name": "Criar orçamento (POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const orcamento = pm.response.json();",
+                  "pm.test('ID do orçamento gerado', () => pm.expect(orcamento.idOrcamento).to.be.a('number'));",
+                  "pm.collectionVariables.set('orcamentoId', orcamento.idOrcamento);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idCliente\": {{clienteId}},\n  \"enderecoDestino\": \"Rua Nova, 45 - Campinas/SP\",\n  \"valorEstimado\": 1200.00,\n  \"dataOrcamento\": \"2026-12-01T09:00:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orcamentoapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["orcamentoapi"]
+            },
+            "description": "O idCliente usa a variável capturada no POST de clientes."
+          }
+        },
+        {
+          "name": "Listar orçamentos (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista de orçamentos', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orcamentoapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["orcamentoapi"]
+            }
+          }
+        },
+        {
+          "name": "Buscar orçamento por ID (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Orçamento correto', () => pm.expect(pm.response.json().idOrcamento).to.eql(pm.collectionVariables.get('orcamentoId')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orcamentoapi/{{orcamentoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orcamentoapi", "{{orcamentoId}}"]
+            }
+          }
+        },
+        {
+          "name": "Atualizar orçamento (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Valor atualizado', () => pm.expect(pm.response.json().valorEstimado).to.eql(1350));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idCliente\": {{clienteId}},\n  \"enderecoDestino\": \"Rua Nova, 90 - Campinas/SP\",\n  \"valorEstimado\": 1350.00,\n  \"dataOrcamento\": \"2026-12-02T10:30:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orcamentoapi/{{orcamentoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orcamentoapi", "{{orcamentoId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mudanças",
+      "item": [
+        {
+          "name": "Criar mudança (POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const mudanca = pm.response.json();",
+                  "pm.test('ID da mudança gerado', () => pm.expect(mudanca.idMudanca).to.be.a('number'));",
+                  "pm.collectionVariables.set('mudancaId', mudanca.idMudanca);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idOrcamento\": {{orcamentoId}},\n  \"dataMudanca\": \"2026-12-10T08:00:00\",\n  \"status\": 1,\n  \"observacoes\": \"Mudança residencial. Levar caixas já embaladas.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mudancaapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["mudancaapi"]
+            },
+            "description": "O idOrcamento usa a variável capturada no POST de orçamentos. Status: 1 Agendada, 2 Em andamento, 3 Concluída, 4 Cancelada."
+          }
+        },
+        {
+          "name": "Listar mudanças (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista de mudanças', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mudancaapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["mudancaapi"]
+            }
+          }
+        },
+        {
+          "name": "Buscar mudança por ID (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Mudança correta', () => pm.expect(pm.response.json().idMudanca).to.eql(pm.collectionVariables.get('mudancaId')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mudancaapi/{{mudancaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["mudancaapi", "{{mudancaId}}"]
+            }
+          }
+        },
+        {
+          "name": "Atualizar mudança (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Status atualizado', () => pm.expect(pm.response.json().status).to.eql(2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idOrcamento\": {{orcamentoId}},\n  \"dataMudanca\": \"2026-12-11T09:30:00\",\n  \"status\": 2,\n  \"observacoes\": \"Mudança em andamento. Dois ajudantes confirmados.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mudancaapi/{{mudancaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["mudancaapi", "{{mudancaId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exclusões (ordem inversa)",
+      "item": [
+        {
+          "name": "Excluir mudança (DELETE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 204 No Content', () => pm.response.to.have.status(204));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mudancaapi/{{mudancaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["mudancaapi", "{{mudancaId}}"]
+            }
+          }
+        },
+        {
+          "name": "Excluir orçamento (DELETE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 204 No Content', () => pm.response.to.have.status(204));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orcamentoapi/{{orcamentoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orcamentoapi", "{{orcamentoId}}"]
+            }
+          }
+        },
+        {
+          "name": "Excluir cliente (DELETE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 204 No Content', () => pm.response.to.have.status(204));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clienteapi/{{clienteId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["clienteapi", "{{clienteId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mudanças | Sistema de Mudanças</title>
+    <link
+      rel="stylesheet"
+      th:href="@{/css/estilos.css}"
+      href="/css/estilos.css"
+    />
+  </head>
+  <body>
+    <main class="container">
+      <header class="cabecalho">
+        <div>
+          <h1>Mudanças</h1>
+        </div>
+        <div class="cabecalho-acoes">
+          <a class="botao extra" th:href="@{/mudancas/novo}">+ Nova mudança</a>
+        </div>
+      </header>
+
+      <div th:replace="~{fragments/nav :: nav('mudancas')}"></div>
+
+      <div
+        class="aviso sucesso"
+        role="status"
+        th:if="${mensagem}"
+        th:text="${mensagem}"
+      >
+        Mudança salva.
+      </div>
+      <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">
+        Ocorreu um erro.
+      </div>
+
+      <section class="painel">
+        <div class="barra">
+          <div>
+            <h2>Mudanças cadastradas</h2>
+            <p><span th:text="${#lists.size(mudancas)}">0</span> registro(s)</p>
+          </div>
+          <div class="acoes-barra">
+            <input
+              id="pesquisarMudancas"
+              type="search"
+              placeholder="Pesquisar"
+              aria-label="Pesquisar mudanças"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="tabela-rolagem">
+          <table aria-label="Mudanças cadastradas">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Orçamento</th>
+                <th>Data da mudança</th>
+                <th>Status</th>
+                <th>Observações</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="linha-mudanca" th:each="mudanca : ${mudancas}">
+                <td class="id" th:text="${mudanca.idMudanca}">1</td>
+                <td
+                  class="destaque"
+                  th:text="${descricoesOrcamentos[mudanca.idOrcamento] != null ? descricoesOrcamentos[mudanca.idOrcamento] : 'Orçamento #' + mudanca.idOrcamento}"
+                >
+                  #1 - Cliente (Destino)
+                </td>
+                <td
+                  th:text="${mudanca.dataMudanca != null ? #strings.replace(mudanca.dataMudanca.toString(), 'T', ' ') : '-'}"
+                >
+                  01/12/2026 09:00
+                </td>
+                <td>
+                  <span
+                    class="situacao"
+                    th:classappend="${statusClasses[mudanca.status] != null ? ' ' + statusClasses[mudanca.status] : ''}"
+                    th:text="${statusNomes[mudanca.status] != null ? statusNomes[mudanca.status] : 'Status ' + mudanca.status}"
+                  >
+                    Agendada
+                  </span>
+                </td>
+                <td th:text="${mudanca.observacoes} ?: '-'">Observações</td>
+                <td class="acoes">
+                  <a
+                    class="link"
+                    th:href="@{/mudancas/editar/{id}(id=${mudanca.idMudanca})}"
+                    >Editar</a
+                  >
+                  <form
+                    th:action="@{/mudancas/excluir/{id}(id=${mudanca.idMudanca})}"
+                    method="post"
+                    onsubmit="return confirm('Excluir esta mudança?');"
+                  >
+                    <button class="link perigo" type="submit">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="vazio" th:if="${#lists.isEmpty(mudancas)}">
+            Nenhuma mudança cadastrada.
+          </p>
+          <p id="semResultadoMudancas" class="vazio" hidden>
+            Nenhuma mudança encontrada para a pesquisa.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const pesquisaMudancas = document.getElementById("pesquisarMudancas");
+      const linhasMudancas = Array.from(
+        document.querySelectorAll(".linha-mudanca"),
+      );
+      const semResultadoMudancas = document.getElementById(
+        "semResultadoMudancas",
+      );
+
+      pesquisaMudancas.addEventListener("input", function () {
+        const termo = this.value.trim().toLowerCase();
+        let visiveis = 0;
+
+        linhasMudancas.forEach(function (linha) {
+          const colunas = linha.querySelectorAll("td");
+          const texto = [colunas[1], colunas[2], colunas[3], colunas[4]]
+            .map(function (coluna) {
+              return coluna ? coluna.textContent : "";
+            })
+            .join(" ")
+            .toLowerCase();
+
+          const corresponde = texto.includes(termo);
+          linha.hidden = !corresponde;
+
+          if (corresponde) {
+            visiveis++;
+          }
+        });
+
+        semResultadoMudancas.hidden =
+          visiveis !== 0 || linhasMudancas.length === 0;
+      });
+
+      document
+        .getElementById("atualizarMudancas")
+        .addEventListener("click", function () {
+          location.reload();
+        });
+    </script>
+  </body>
+</html>

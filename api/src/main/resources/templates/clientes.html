@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clientes | Sistema de Mudanças</title>
+    <link
+      rel="stylesheet"
+      th:href="@{/css/estilos.css}"
+      href="/css/estilos.css"
+    />
+  </head>
+  <body>
+    <main class="container">
+      <header class="cabecalho">
+        <div>
+          <h1>Clientes</h1>
+        </div>
+        <div class="cabecalho-acoes">
+          <a class="botao extra" th:href="@{/clientes/novo}">+ Novo cliente</a>
+        </div>
+      </header>
+
+      <div th:replace="~{fragments/nav :: nav('clientes')}"></div>
+
+      <div
+        class="aviso sucesso"
+        role="status"
+        th:if="${mensagem}"
+        th:text="${mensagem}"
+      >
+        Cliente salvo.
+      </div>
+      <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">
+        Ocorreu um erro.
+      </div>
+
+      <section class="painel">
+        <div class="barra">
+          <div>
+            <h2>Clientes cadastrados</h2>
+            <p><span th:text="${#lists.size(clientes)}">0</span> registro(s)</p>
+          </div>
+          <div class="acoes-barra">
+            <input
+              id="pesquisarClientes"
+              type="search"
+              placeholder="Pesquisar"
+              aria-label="Pesquisar clientes"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="tabela-rolagem">
+          <table aria-label="Clientes cadastrados">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>CPF</th>
+                <th>Telefone</th>
+                <th>Endereço de origem</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="linha-cliente" th:each="cliente : ${clientes}">
+                <td class="id" th:text="${cliente.idCliente}">1</td>
+                <td class="destaque" th:text="${cliente.nomeCliente}">
+                  Nome do cliente
+                </td>
+                <td th:text="${cliente.cpf}">00000000000</td>
+                <td th:text="${cliente.telefone} ?: '-'">(00) 00000-0000</td>
+                <td th:text="${cliente.enderecoOrigem} ?: '-'">Endereço</td>
+                <td class="acoes">
+                  <a
+                    class="link"
+                    th:href="@{/clientes/editar/{id}(id=${cliente.idCliente})}"
+                    >Editar</a
+                  >
+                  <form
+                    th:action="@{/clientes/excluir/{id}(id=${cliente.idCliente})}"
+                    method="post"
+                    onsubmit="return confirm('Excluir este cliente?');"
+                  >
+                    <button class="link perigo" type="submit">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="vazio" th:if="${#lists.isEmpty(clientes)}">
+            Nenhum cliente cadastrado.
+          </p>
+          <p id="semResultadoClientes" class="vazio" hidden>
+            Nenhum cliente encontrado para a pesquisa.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const pesquisaClientes = document.getElementById("pesquisarClientes");
+      const linhasClientes = Array.from(
+        document.querySelectorAll(".linha-cliente"),
+      );
+      const semResultadoClientes = document.getElementById(
+        "semResultadoClientes",
+      );
+
+      pesquisaClientes.addEventListener("input", function () {
+        const termo = this.value.trim().toLowerCase();
+        let visiveis = 0;
+
+        linhasClientes.forEach(function (linha) {
+          const colunas = linha.querySelectorAll("td");
+          const texto = [colunas[1], colunas[2], colunas[3], colunas[4]]
+            .map(function (coluna) {
+              return coluna ? coluna.textContent : "";
+            })
+            .join(" ")
+            .toLowerCase();
+
+          const corresponde = texto.includes(termo);
+          linha.hidden = !corresponde;
+
+          if (corresponde) {
+            visiveis++;
+          }
+        });
+
+        semResultadoClientes.hidden =
+          visiveis !== 0 || linhasClientes.length === 0;
+      });
+
+      document
+        .getElementById("atualizarClientes")
+        .addEventListener("click", function () {
+          location.reload();
+        });
+    </script>
+  </body>
+</html>

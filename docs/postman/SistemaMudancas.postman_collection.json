@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "Sistema de Mudanças - CRUD",
+    "description": "Coleção para testar as APIs REST de clientes, orçamentos e mudanças.\n\nAntes de executar, inicie a aplicação (banco H2 em memória):\n  ./mvnw spring-boot:run\n\nA variável baseUrl aponta para http://localhost:8080.\nCada pasta segue a ordem: criar, listar, buscar por ID, atualizar e excluir.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Página inicial",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        },
+        "description": "Abre a página inicial do sistema (HTML)."
+      }
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Criar cliente (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCliente\": \"Ana Souza\",\n  \"cpf\": \"12345678901\",\n  \"telefone\": \"(11) 99999-1111\",\n  \"enderecoOrigem\": \"Rua das Flores, 100 - São Paulo/SP\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clienteapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["clienteapi"]
+            },
+            "description": "Retorna 201 Created com o cliente e o ID gerado."
+          }
+        },
+        {
+          "name": "Listar clientes (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clienteapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["clienteapi"]
+            }
+          }
+        },
+        {
+          "name": "Buscar cliente por ID (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clienteapi/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["clienteapi", "1"]
+            }
+          }
+        },
+        {
+          "name": "Atualizar cliente (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeCliente\": \"Ana Souza Lima\",\n  \"cpf\": \"12345678901\",\n  \"telefone\": \"(11) 98888-4444\",\n  \"enderecoOrigem\": \"Rua das Flores, 120 - São Paulo/SP\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clienteapi/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["clienteapi", "1"]
+            }
+          }
+        },
+        {
+          "name": "Excluir cliente (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clienteapi/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["clienteapi", "1"]
+            },
+            "description": "Retorna 204 No Content. Se o ID não existir, retorna 404."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orçamentos",
+      "item": [
+        {
+          "name": "Criar orçamento (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idCliente\": 1,\n  \"enderecoDestino\": \"Rua Nova, 45 - Campinas/SP\",\n  \"valorEstimado\": 1200.00,\n  \"dataOrcamento\": \"2026-12-01T09:00:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orcamentoapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["orcamentoapi"]
+            },
+            "description": "O idCliente deve existir. Use um cliente criado previamente."
+          }
+        },
+        {
+          "name": "Listar orçamentos (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orcamentoapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["orcamentoapi"]
+            }
+          }
+        },
+        {
+          "name": "Buscar orçamento por ID (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orcamentoapi/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["orcamentoapi", "1"]
+            }
+          }
+        },
+        {
+          "name": "Atualizar orçamento (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idCliente\": 1,\n  \"enderecoDestino\": \"Rua Nova, 90 - Campinas/SP\",\n  \"valorEstimado\": 1350.00,\n  \"dataOrcamento\": \"2026-12-02T10:30:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orcamentoapi/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["orcamentoapi", "1"]
+            }
+          }
+        },
+        {
+          "name": "Excluir orçamento (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orcamentoapi/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["orcamentoapi", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mudanças",
+      "item": [
+        {
+          "name": "Criar mudança (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idOrcamento\": 1,\n  \"dataMudanca\": \"2026-12-10T08:00:00\",\n  \"status\": 1,\n  \"observacoes\": \"Mudança residencial. Levar caixas já embaladas.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mudancaapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["mudancaapi"]
+            },
+            "description": "O idOrcamento deve existir. Status: 1 Agendada, 2 Em andamento, 3 Concluída, 4 Cancelada."
+          }
+        },
+        {
+          "name": "Listar mudanças (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mudancaapi",
+              "host": ["{{baseUrl}}"],
+              "path": ["mudancaapi"]
+            }
+          }
+        },
+        {
+          "name": "Buscar mudança por ID (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mudancaapi/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["mudancaapi", "1"]
+            }
+          }
+        },
+        {
+          "name": "Atualizar mudança (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idOrcamento\": 1,\n  \"dataMudanca\": \"2026-12-11T09:30:00\",\n  \"status\": 2,\n  \"observacoes\": \"Mudança em andamento. Dois ajudantes confirmados.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mudancaapi/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["mudancaapi", "1"]
+            }
+          }
+        },
+        {
+          "name": "Excluir mudança (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mudancaapi/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["mudancaapi", "1"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

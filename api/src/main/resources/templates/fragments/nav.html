@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav class="nav" th:fragment="nav(ativo)">
+    <a th:href="@{/}" th:classappend="${ativo == 'inicio'} ? ' ativo' : ''">Início</a>
+    <a th:href="@{/clientes}" th:classappend="${ativo == 'clientes'} ? ' ativo' : ''">Clientes</a>
+    <a th:href="@{/orcamentos}" th:classappend="${ativo == 'orcamentos'} ? ' ativo' : ''">Orçamentos</a>
+    <a th:href="@{/mudancas}" th:classappend="${ativo == 'mudancas'} ? ' ativo' : ''">Mudanças</a>
+</nav>
+
+</body>
+</html>

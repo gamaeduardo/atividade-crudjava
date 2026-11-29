@@ -1,0 +1,184 @@
+<div class="container">
+  <!-- Cabeçalho da página -->
+  <header class="cabecalho">
+    <div>
+      <p class="eyebrow">SPRING BOOT + ANGULAR 22</p>
+      <h1>Clientes</h1>
+      <p class="subtitulo">
+        Interface Angular conectada à API REST <code>/clienteapi</code>
+      </p>
+    </div>
+    <button type="button" class="botao principal" (click)="novo()">
+      + Novo cliente
+    </button>
+  </header>
+
+  <!-- Mensagens apresentadas após as operações -->
+  <div class="aviso sucesso" role="status" *ngIf="mensagem">
+    {{ mensagem }}
+  </div>
+  <div class="aviso falha" role="alert" *ngIf="erro">
+    {{ erro }}
+  </div>
+
+  <!-- Listagem de clientes -->
+  <section class="painel" *ngIf="!exibindoFormulario">
+    <div class="barra">
+      <div>
+        <h2>Clientes cadastrados</h2>
+        <p>{{ clientes.length }} registro(s)</p>
+      </div>
+      <div class="acoes-barra">
+        <input
+          type="search"
+          aria-label="Pesquisar clientes"
+          placeholder="Pesquisar por nome, CPF ou endereço"
+          [(ngModel)]="filtro"
+        />
+        <button class="botao secundario" type="button" (click)="listar()">
+          Atualizar
+        </button>
+      </div>
+    </div>
+
+    <p class="vazio" *ngIf="carregando">Carregando clientes...</p>
+
+    <div class="tabela-rolagem" *ngIf="!carregando">
+      <table aria-label="Clientes cadastrados">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Telefone</th>
+            <th>Endereço de origem</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cliente of clientesFiltrados">
+            <td class="id">{{ cliente.idCliente }}</td>
+            <td class="destaque">{{ cliente.nomeCliente }}</td>
+            <td>{{ cliente.cpf }}</td>
+            <td>{{ cliente.telefone || '—' }}</td>
+            <td>{{ cliente.enderecoOrigem || '—' }}</td>
+            <td class="acoes">
+              <button class="link" type="button" (click)="editar(cliente)">
+                Editar
+              </button>
+              <button
+                class="link perigo"
+                type="button"
+                (click)="excluir(cliente)"
+              >
+                Excluir
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="vazio" *ngIf="clientesFiltrados.length === 0">
+        Nenhum cliente encontrado.
+      </p>
+    </div>
+  </section>
+
+  <!-- Formulário de cadastro e edição -->
+  <section class="painel painel-form" *ngIf="exibindoFormulario">
+    <div class="barra">
+      <div>
+        <h2>
+          {{
+            editandoId === null
+              ? 'Cadastrar cliente'
+              : 'Editar cliente #' + editandoId
+          }}
+        </h2>
+        <p>Preencha os campos e clique em Salvar.</p>
+      </div>
+    </div>
+
+    <form #cadastro="ngForm" (ngSubmit)="salvar(cadastro)">
+      <div class="campos">
+        <label class="largo">
+          <span class="rotulo"
+            >Nome completo <span class="obrigatorio">*</span></span
+          >
+          <input
+            type="text"
+            name="nomeCliente"
+            [(ngModel)]="formulario.nomeCliente"
+            required
+            maxlength="150"
+            autocomplete="name"
+            placeholder="Ex.: Ana Souza"
+            #nomeCliente="ngModel"
+          />
+          <small *ngIf="nomeCliente.invalid && nomeCliente.touched">
+            Informe o nome do cliente.
+          </small>
+        </label>
+
+        <label>
+          <span class="rotulo">CPF <span class="obrigatorio">*</span></span>
+          <input
+            type="text"
+            name="cpf"
+            [(ngModel)]="formulario.cpf"
+            required
+            maxlength="14"
+            autocomplete="off"
+            placeholder="00000000000"
+            #cpf="ngModel"
+          />
+          <small *ngIf="cpf.invalid && cpf.touched">
+            Informe o CPF do cliente.
+          </small>
+        </label>
+
+        <label>
+          Telefone
+          <input
+            type="tel"
+            name="telefone"
+            [(ngModel)]="formulario.telefone"
+            maxlength="20"
+            autocomplete="tel"
+            placeholder="(11) 99999-0000"
+          />
+        </label>
+
+        <label class="largo">
+          Endereço de origem
+          <input
+            type="text"
+            name="enderecoOrigem"
+            [(ngModel)]="formulario.enderecoOrigem"
+            maxlength="255"
+            autocomplete="street-address"
+            placeholder="Rua, número, bairro, cidade/UF"
+          />
+        </label>
+      </div>
+
+      <div class="botoes">
+        <button class="botao secundario" type="button" (click)="cancelar()">
+          Cancelar
+        </button>
+        <button
+          class="botao principal"
+          type="submit"
+          [disabled]="cadastro.invalid || salvando"
+        >
+          {{ salvando ? 'Salvando...' : 'Salvar cliente' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    O Angular utiliza os endpoints existentes. A interface Thymeleaf continua
+    disponível em <code>localhost:8080/clientes</code>.
+  </footer>
+</div>

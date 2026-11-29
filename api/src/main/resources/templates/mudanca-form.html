@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cadastro de Mudança | Sistema de Mudanças</title>
+    <link
+      rel="stylesheet"
+      th:href="@{/css/estilos.css}"
+      href="/css/estilos.css"
+    />
+  </head>
+  <body>
+    <main class="container">
+      <header class="cabecalho">
+        <div>
+          <h1
+            th:text="${edicao} ? 'Editar mudança #' + mudanca.idMudanca : 'Cadastrar mudança'"
+          >
+            Cadastrar mudança
+          </h1>
+        </div>
+      </header>
+
+      <div th:replace="~{fragments/nav :: nav('mudancas')}"></div>
+
+      <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">
+        Verifique os dados.
+      </div>
+
+      <section class="painel painel-form">
+        <div class="barra">
+          <div>
+            <h2 th:text="${edicao} ? 'Editar mudança' : 'Nova mudança'">
+              Nova mudança
+            </h2>
+          </div>
+        </div>
+
+        <form
+          class="formulario"
+          method="post"
+          th:object="${mudanca}"
+          th:action="${edicao} ? @{/mudancas/atualizar/{id}(id=${mudanca.idMudanca})} : @{/mudancas/salvar}"
+        >
+          <div class="campos">
+            <div class="campo largo">
+              <label for="idOrcamento">Orçamento</label>
+              <select id="idOrcamento" th:field="*{idOrcamento}" required>
+                <option value="">Selecione um orçamento</option>
+                <option
+                  th:each="orcamento : ${orcamentos}"
+                  th:value="${orcamento.idOrcamento}"
+                  th:text="${descricoesOrcamentos[orcamento.idOrcamento] != null ? descricoesOrcamentos[orcamento.idOrcamento] : 'Orçamento #' + orcamento.idOrcamento}"
+                >
+                  #1 - Cliente (Destino)
+                </option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="dataMudanca">Data da mudança</label>
+              <input
+                id="dataMudanca"
+                type="datetime-local"
+                name="dataMudanca"
+                required
+                th:value="${mudanca.dataMudanca != null ? mudanca.dataMudanca.toString() : ''}"
+              />
+            </div>
+
+            <div class="campo">
+              <label for="status">Status</label>
+              <select id="status" th:field="*{status}" required>
+                <option value="">Selecione o status</option>
+                <option value="1" th:text="${statusNomes[1]}">Agendada</option>
+                <option value="2" th:text="${statusNomes[2]}">
+                  Em andamento
+                </option>
+                <option value="3" th:text="${statusNomes[3]}">Concluída</option>
+                <option value="4" th:text="${statusNomes[4]}">Cancelada</option>
+              </select>
+            </div>
+
+            <div class="campo largo">
+              <label for="observacoes">Observações</label>
+              <textarea
+                id="observacoes"
+                th:field="*{observacoes}"
+                maxlength="500"
+                placeholder="Informações adicionais sobre a mudança (opcional)"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="botoes">
+            <a class="botao secundario" th:href="@{/mudancas}">Cancelar</a>
+            <button
+              class="botao principal"
+              type="submit"
+              th:text="${edicao} ? 'Salvar alterações' : 'Salvar mudança'"
+            >
+              Salvar mudança
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cadastro de Orçamento | Sistema de Mudanças</title>
+    <link
+      rel="stylesheet"
+      th:href="@{/css/estilos.css}"
+      href="/css/estilos.css"
+    />
+  </head>
+  <body>
+    <main class="container">
+      <header class="cabecalho">
+        <div>
+          <h1
+            th:text="${edicao} ? 'Editar orçamento #' + ${orcamento.idOrcamento} : 'Cadastrar orçamento'"
+          >
+            Cadastrar orçamento
+          </h1>
+        </div>
+      </header>
+
+      <div th:replace="~{fragments/nav :: nav('orcamentos')}"></div>
+
+      <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">
+        Verifique os dados.
+      </div>
+
+      <section class="painel painel-form">
+        <div class="barra">
+          <div>
+            <h2 th:text="${edicao} ? 'Editar orçamento' : 'Novo orçamento'">
+              Novo orçamento
+            </h2>
+          </div>
+        </div>
+
+        <form
+          class="formulario"
+          method="post"
+          th:object="${orcamento}"
+          th:action="${edicao} ? @{/orcamentos/atualizar/{id}(id=${orcamento.idOrcamento})} : @{/orcamentos/salvar}"
+        >
+          <div class="campos">
+            <div class="campo largo">
+              <label for="idCliente">Cliente</label>
+              <select id="idCliente" th:field="*{idCliente}" required>
+                <option value="">Selecione um cliente</option>
+                <option
+                  th:each="cliente : ${clientes}"
+                  th:value="${cliente.idCliente}"
+                  th:text="|#${cliente.idCliente} - ${cliente.nomeCliente} (${cliente.cpf})|"
+                >
+                  #1 - Cliente
+                </option>
+              </select>
+            </div>
+
+            <div class="campo largo">
+              <label for="enderecoDestino">Endereço de destino</label>
+              <input
+                id="enderecoDestino"
+                type="text"
+                th:field="*{enderecoDestino}"
+                required
+                maxlength="255"
+                placeholder="Rua, número, bairro, cidade/UF"
+              />
+            </div>
+
+            <div class="campo">
+              <label for="valorEstimado">Valor estimado (R$)</label>
+              <input
+                id="valorEstimado"
+                type="number"
+                th:field="*{valorEstimado}"
+                required
+                min="0"
+                step="0.01"
+                placeholder="0,00"
+              />
+            </div>
+
+            <div class="campo">
+              <label for="dataOrcamento">Data do orçamento</label>
+              <input
+                id="dataOrcamento"
+                type="datetime-local"
+                name="dataOrcamento"
+                required
+                th:value="${orcamento.dataOrcamento != null ? orcamento.dataOrcamento.toString() : ''}"
+              />
+            </div>
+          </div>
+
+          <div class="botoes">
+            <a class="botao secundario" th:href="@{/orcamentos}">Cancelar</a>
+            <button
+              class="botao principal"
+              type="submit"
+              th:text="${edicao} ? 'Salvar alterações' : 'Salvar orçamento'"
+            >
+              Salvar orçamento
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

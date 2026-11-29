@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cadastro de Cliente | Sistema de Mudanças</title>
+    <link
+      rel="stylesheet"
+      th:href="@{/css/estilos.css}"
+      href="/css/estilos.css"
+    />
+  </head>
+  <body>
+    <main class="container">
+      <header class="cabecalho">
+        <div>
+          <h1
+            th:text="${edicao} ? 'Editar cliente #' + cliente.idCliente : 'Cadastrar cliente'"
+          >
+            Cadastrar cliente
+          </h1>
+        </div>
+      </header>
+
+      <div th:replace="~{fragments/nav :: nav('clientes')}"></div>
+
+      <div class="aviso falha" role="alert" th:if="${erro}" th:text="${erro}">
+        Verifique os dados.
+      </div>
+
+      <section class="painel painel-form">
+        <div class="barra">
+          <div>
+            <h2 th:text="${edicao} ? 'Editar cliente' : 'Novo cliente'">
+              Novo cliente
+            </h2>
+          </div>
+        </div>
+
+        <form
+          class="formulario"
+          method="post"
+          th:object="${cliente}"
+          th:action="${edicao} ? @{/clientes/atualizar/{id}(id=${cliente.idCliente})} : @{/clientes/salvar}"
+        >
+          <div class="campos">
+            <div class="campo largo">
+              <label for="nomeCliente">Nome completo</label>
+              <input
+                id="nomeCliente"
+                type="text"
+                th:field="*{nomeCliente}"
+                required
+                maxlength="150"
+                autocomplete="name"
+                placeholder="Ex.: Ana Souza"
+              />
+            </div>
+
+            <div class="campo">
+              <label for="cpf">CPF</label>
+              <input
+                id="cpf"
+                type="text"
+                th:field="*{cpf}"
+                required
+                maxlength="14"
+                autocomplete="off"
+                placeholder="00000000000"
+              />
+            </div>
+
+            <div class="campo">
+              <label for="telefone">Telefone</label>
+              <input
+                id="telefone"
+                type="tel"
+                th:field="*{telefone}"
+                maxlength="20"
+                autocomplete="tel"
+                placeholder="(11) 99999-0000"
+              />
+            </div>
+
+            <div class="campo largo">
+              <label for="enderecoOrigem">Endereço de origem</label>
+              <input
+                id="enderecoOrigem"
+                type="text"
+                th:field="*{enderecoOrigem}"
+                maxlength="255"
+                autocomplete="street-address"
+                placeholder="Rua, número, bairro, cidade/UF"
+              />
+            </div>
+          </div>
+
+          <div class="botoes">
+            <a class="botao secundario" th:href="@{/clientes}">Cancelar</a>
+            <button
+              class="botao principal"
+              type="submit"
+              th:text="${edicao} ? 'Salvar alterações' : 'Salvar cliente'"
+            >
+              Salvar cliente
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
