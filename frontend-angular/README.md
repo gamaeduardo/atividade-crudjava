@@ -15,6 +15,14 @@ Interface Angular 22 standalone que consome a API REST do back-end Spring Boot
 
 ## Como executar
 
+O Angular CLI 22 exige Node.js 22.22.3+, 24.15.0+ ou 26+. Se estiver usando
+nvm:
+
+```bash
+nvm install 24.15.0
+nvm use 24.15.0
+```
+
 Na pasta `frontend-angular`:
 
 ```bash

@@ -44,6 +44,9 @@ sistemamudancas/
 - Node.js 22.22.3+, 24.15.0+ ou 26+ (exigência do Angular CLI 22);
 - MySQL 8 (opcional — o padrão é H2 em memória).
 
+> Se estiver usando nvm, instale uma versão compatível antes de rodar o Angular:
+> `nvm install 24.15.0 && nvm use 24.15.0`.
+
 ## 1. Executar o back-end (porta 8080)
 
 ```bash
