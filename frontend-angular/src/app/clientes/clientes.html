@@ -1,27 +1,28 @@
-<div class="container">
-  <!-- Cabeçalho da página -->
+<main class="container">
   <header class="cabecalho">
     <div>
-      <p class="eyebrow">SPRING BOOT + ANGULAR 22</p>
-      <h1>Clientes</h1>
-      <p class="subtitulo">
-        Interface Angular conectada à API REST <code>/clienteapi</code>
-      </p>
+      <h1>
+        {{
+          exibindoFormulario
+            ? editandoId === null
+              ? 'Cadastrar cliente'
+              : 'Editar cliente #' + editandoId
+            : 'Clientes'
+        }}
+      </h1>
     </div>
-    <button type="button" class="botao principal" (click)="novo()">
-      + Novo cliente
-    </button>
+    <div class="cabecalho-acoes" *ngIf="!exibindoFormulario">
+      <button class="botao extra" type="button" (click)="novo()">+ Novo cliente</button>
+    </div>
   </header>
 
-  <!-- Mensagens apresentadas após as operações -->
+  <app-nav />
+
   <div class="aviso sucesso" role="status" *ngIf="mensagem">
     {{ mensagem }}
   </div>
-  <div class="aviso falha" role="alert" *ngIf="erro">
-    {{ erro }}
-  </div>
+  <div class="aviso falha" role="alert" *ngIf="erro">{{ erro }}</div>
 
-  <!-- Listagem de clientes -->
   <section class="painel" *ngIf="!exibindoFormulario">
     <div class="barra">
       <div>
@@ -30,18 +31,15 @@
       </div>
       <div class="acoes-barra">
         <input
+          id="pesquisarClientes"
           type="search"
+          placeholder="Pesquisar"
           aria-label="Pesquisar clientes"
-          placeholder="Pesquisar por nome, CPF ou endereço"
+          autocomplete="off"
           [(ngModel)]="filtro"
         />
-        <button class="botao secundario" type="button" (click)="listar()">
-          Atualizar
-        </button>
       </div>
     </div>
-
-    <p class="vazio" *ngIf="carregando">Carregando clientes...</p>
 
     <div class="tabela-rolagem" *ngIf="!carregando">
       <table aria-label="Clientes cadastrados">
@@ -60,52 +58,36 @@
             <td class="id">{{ cliente.idCliente }}</td>
             <td class="destaque">{{ cliente.nomeCliente }}</td>
             <td>{{ cliente.cpf }}</td>
-            <td>{{ cliente.telefone || '—' }}</td>
-            <td>{{ cliente.enderecoOrigem || '—' }}</td>
+            <td>{{ cliente.telefone || '-' }}</td>
+            <td>{{ cliente.enderecoOrigem || '-' }}</td>
             <td class="acoes">
-              <button class="link" type="button" (click)="editar(cliente)">
-                Editar
-              </button>
-              <button
-                class="link perigo"
-                type="button"
-                (click)="excluir(cliente)"
-              >
-                Excluir
-              </button>
+              <button class="link" type="button" (click)="editar(cliente)">Editar</button>
+              <button class="link perigo" type="button" (click)="excluir(cliente)">Excluir</button>
             </td>
           </tr>
         </tbody>
       </table>
 
-      <p class="vazio" *ngIf="clientesFiltrados.length === 0">
-        Nenhum cliente encontrado.
+      <p class="vazio" *ngIf="clientes.length === 0">Nenhum cliente cadastrado.</p>
+      <p class="vazio" *ngIf="clientes.length > 0 && clientesFiltrados.length === 0">
+        Nenhum cliente encontrado para a pesquisa.
       </p>
     </div>
   </section>
 
-  <!-- Formulário de cadastro e edição -->
   <section class="painel painel-form" *ngIf="exibindoFormulario">
     <div class="barra">
       <div>
-        <h2>
-          {{
-            editandoId === null
-              ? 'Cadastrar cliente'
-              : 'Editar cliente #' + editandoId
-          }}
-        </h2>
-        <p>Preencha os campos e clique em Salvar.</p>
+        <h2>{{ editandoId === null ? 'Novo cliente' : 'Editar cliente' }}</h2>
       </div>
     </div>
 
-    <form #cadastro="ngForm" (ngSubmit)="salvar(cadastro)">
+    <form class="formulario" #cadastro="ngForm" (ngSubmit)="salvar(cadastro)">
       <div class="campos">
-        <label class="largo">
-          <span class="rotulo"
-            >Nome completo <span class="obrigatorio">*</span></span
-          >
+        <div class="campo largo">
+          <label for="nomeCliente">Nome completo</label>
           <input
+            id="nomeCliente"
             type="text"
             name="nomeCliente"
             [(ngModel)]="formulario.nomeCliente"
@@ -115,14 +97,15 @@
             placeholder="Ex.: Ana Souza"
             #nomeCliente="ngModel"
           />
-          <small *ngIf="nomeCliente.invalid && nomeCliente.touched">
+          <small class="ajuda" *ngIf="nomeCliente.invalid && nomeCliente.touched">
             Informe o nome do cliente.
           </small>
-        </label>
+        </div>
 
-        <label>
-          <span class="rotulo">CPF <span class="obrigatorio">*</span></span>
+        <div class="campo">
+          <label for="cpf">CPF</label>
           <input
+            id="cpf"
             type="text"
             name="cpf"
             [(ngModel)]="formulario.cpf"
@@ -132,14 +115,15 @@
             placeholder="00000000000"
             #cpf="ngModel"
           />
-          <small *ngIf="cpf.invalid && cpf.touched">
+          <small class="ajuda" *ngIf="cpf.invalid && cpf.touched">
             Informe o CPF do cliente.
           </small>
-        </label>
+        </div>
 
-        <label>
-          Telefone
+        <div class="campo">
+          <label for="telefone">Telefone</label>
           <input
+            id="telefone"
             type="tel"
             name="telefone"
             [(ngModel)]="formulario.telefone"
@@ -147,11 +131,12 @@
             autocomplete="tel"
             placeholder="(11) 99999-0000"
           />
-        </label>
+        </div>
 
-        <label class="largo">
-          Endereço de origem
+        <div class="campo largo">
+          <label for="enderecoOrigem">Endereço de origem</label>
           <input
+            id="enderecoOrigem"
             type="text"
             name="enderecoOrigem"
             [(ngModel)]="formulario.enderecoOrigem"
@@ -159,26 +144,17 @@
             autocomplete="street-address"
             placeholder="Rua, número, bairro, cidade/UF"
           />
-        </label>
+        </div>
       </div>
 
       <div class="botoes">
-        <button class="botao secundario" type="button" (click)="cancelar()">
-          Cancelar
-        </button>
-        <button
-          class="botao principal"
-          type="submit"
-          [disabled]="cadastro.invalid || salvando"
-        >
-          {{ salvando ? 'Salvando...' : 'Salvar cliente' }}
+        <button class="botao secundario" type="button" (click)="cancelar()">Cancelar</button>
+        <button class="botao principal" type="submit" [disabled]="salvando">
+          {{
+            salvando ? 'Salvando...' : editandoId === null ? 'Salvar cliente' : 'Salvar alterações'
+          }}
         </button>
       </div>
     </form>
   </section>
-
-  <footer>
-    O Angular utiliza os endpoints existentes. A interface Thymeleaf continua
-    disponível em <code>localhost:8080/clientes</code>.
-  </footer>
-</div>
+</main>

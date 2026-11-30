@@ -1,0 +1,149 @@
+<main class="container">
+  <header class="cabecalho">
+    <div>
+      <h1>
+        {{
+          exibindoFormulario
+            ? editandoId === null
+              ? 'Cadastrar mudança'
+              : 'Editar mudança #' + editandoId
+            : 'Mudanças'
+        }}
+      </h1>
+    </div>
+    <div class="cabecalho-acoes" *ngIf="!exibindoFormulario">
+      <button class="botao extra" type="button" (click)="novo()">+ Nova mudança</button>
+    </div>
+  </header>
+
+  <app-nav />
+
+  <div class="aviso sucesso" role="status" *ngIf="mensagem">
+    {{ mensagem }}
+  </div>
+  <div class="aviso falha" role="alert" *ngIf="erro">{{ erro }}</div>
+
+  <section class="painel" *ngIf="!exibindoFormulario">
+    <div class="barra">
+      <div>
+        <h2>Mudanças cadastradas</h2>
+        <p>{{ mudancas.length }} registro(s)</p>
+      </div>
+      <div class="acoes-barra">
+        <input
+          id="pesquisarMudancas"
+          type="search"
+          placeholder="Pesquisar"
+          aria-label="Pesquisar mudanças"
+          autocomplete="off"
+          [(ngModel)]="filtro"
+        />
+      </div>
+    </div>
+
+    <div class="tabela-rolagem" *ngIf="!carregando">
+      <table aria-label="Mudanças cadastradas">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Orçamento</th>
+            <th>Data da mudança</th>
+            <th>Status</th>
+            <th>Observações</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let mudanca of mudancasFiltradas">
+            <td class="id">{{ mudanca.idMudanca }}</td>
+            <td class="destaque">
+              {{ descricaoOrcamento(mudanca.idOrcamento) }}
+            </td>
+            <td>{{ formatarData(mudanca.dataMudanca) }}</td>
+            <td>
+              <span class="situacao" [ngClass]="statusClasse(mudanca.status)">
+                {{ statusNome(mudanca.status) }}
+              </span>
+            </td>
+            <td>{{ mudanca.observacoes || '-' }}</td>
+            <td class="acoes">
+              <button class="link" type="button" (click)="editar(mudanca)">Editar</button>
+              <button class="link perigo" type="button" (click)="excluir(mudanca)">Excluir</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="vazio" *ngIf="mudancas.length === 0">Nenhuma mudança cadastrada.</p>
+      <p class="vazio" *ngIf="mudancas.length > 0 && mudancasFiltradas.length === 0">
+        Nenhuma mudança encontrada para a pesquisa.
+      </p>
+    </div>
+  </section>
+
+  <section class="painel painel-form" *ngIf="exibindoFormulario">
+    <div class="barra">
+      <div>
+        <h2>{{ editandoId === null ? 'Nova mudança' : 'Editar mudança' }}</h2>
+      </div>
+    </div>
+
+    <form class="formulario" #cadastro="ngForm" (ngSubmit)="salvar(cadastro)">
+      <div class="campos">
+        <div class="campo largo">
+          <label for="idOrcamento">Orçamento</label>
+          <select id="idOrcamento" name="idOrcamento" [(ngModel)]="formulario.idOrcamento" required>
+            <option [ngValue]="null">Selecione um orçamento</option>
+            <option
+              *ngFor="let orcamento of orcamentos"
+              [ngValue]="orcamento.idOrcamento"
+              [textContent]="descricaoOrcamento(orcamento.idOrcamento)"
+            ></option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="dataMudanca">Data da mudança</label>
+          <input
+            id="dataMudanca"
+            type="datetime-local"
+            name="dataMudanca"
+            [(ngModel)]="formulario.dataMudanca"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="status">Status</label>
+          <select id="status" name="status" [(ngModel)]="formulario.status" required>
+            <option [ngValue]="null">Selecione o status</option>
+            <option [ngValue]="1">Agendada</option>
+            <option [ngValue]="2">Em andamento</option>
+            <option [ngValue]="3">Concluída</option>
+            <option [ngValue]="4">Cancelada</option>
+          </select>
+        </div>
+
+        <div class="campo largo">
+          <label for="observacoes">Observações</label>
+          <textarea
+            id="observacoes"
+            name="observacoes"
+            [(ngModel)]="formulario.observacoes"
+            maxlength="500"
+            placeholder="Informações adicionais sobre a mudança (opcional)"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="botoes">
+        <button class="botao secundario" type="button" (click)="cancelar()">Cancelar</button>
+        <button class="botao principal" type="submit" [disabled]="salvando">
+          {{
+            salvando ? 'Salvando...' : editandoId === null ? 'Salvar mudança' : 'Salvar alterações'
+          }}
+        </button>
+      </div>
+    </form>
+  </section>
+</main>

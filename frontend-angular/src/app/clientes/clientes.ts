@@ -2,25 +2,26 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  Cliente,
-  ClienteFormulario,
-  formularioVazio,
-} from '../models/cliente.model';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Title } from '@angular/platform-browser';
+import { Cliente, ClienteFormulario, formularioVazio } from '../models/cliente.model';
 import { ClienteApiService } from '../services/cliente';
+import { Nav } from '../nav/nav';
 
 @Component({
   selector: 'app-clientes',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, Nav],
   templateUrl: './clientes.html',
   styleUrl: './clientes.css',
 })
 export class Clientes implements OnInit {
   // Comunicação com o Spring Boot.
   private readonly api = inject(ClienteApiService);
-  // Solicita a atualização visual do componente.
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly title = inject(Title);
 
   // Dados da tela.
   clientes: Cliente[] = [];
@@ -35,7 +36,16 @@ export class Clientes implements OnInit {
 
   // Carrega os clientes quando o componente inicia.
   ngOnInit(): void {
+    this.title.setTitle('Clientes | Sistema de Mudanças');
     this.listar();
+
+    if (this.route.snapshot.queryParamMap.get('novo') === '1') {
+      this.novo();
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: {},
+      });
+    }
   }
 
   // Pesquisa por ID, nome, CPF, telefone ou endereço.
@@ -63,7 +73,6 @@ export class Clientes implements OnInit {
       next: (dados: Cliente[]) => {
         this.clientes = dados ?? [];
         this.carregando = false;
-        // Atualiza a tabela após receber os dados.
         this.cdr.markForCheck();
       },
       error: (falha: unknown) => {
@@ -103,12 +112,13 @@ export class Clientes implements OnInit {
     this.cdr.markForCheck();
   }
 
-  // Fecha o formulário.
+  // Fecha o formulário e volta para a listagem.
   cancelar(): void {
     this.exibindoFormulario = false;
     this.editandoId = null;
     this.formulario = formularioVazio();
     this.erro = '';
+    this.mensagem = '';
     this.cdr.markForCheck();
   }
 
@@ -116,6 +126,8 @@ export class Clientes implements OnInit {
   salvar(form: NgForm): void {
     if (form.invalid || this.salvando) {
       form.control.markAllAsTouched();
+      this.erro = 'Preencha os campos obrigatórios.';
+      this.cdr.markForCheck();
       return;
     }
 
@@ -151,7 +163,7 @@ export class Clientes implements OnInit {
       return;
     }
 
-    if (!confirm(`Deseja realmente excluir ${cliente.nomeCliente}?`)) {
+    if (!confirm(`Excluir o cliente ${cliente.nomeCliente}?`)) {
       return;
     }
 

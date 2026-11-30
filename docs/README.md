@@ -5,11 +5,11 @@
 O **Sistema de Mudanças** é um estudo de caso de uma empresa de mudanças
 residenciais e comerciais. O sistema controla três cadastros integrados:
 
-| Entidade | Responsabilidade | Principais campos |
-|----------|------------------|-------------------|
-| **Cliente** | Pessoa que contrata a mudança | nome, CPF, telefone, endereço de origem |
+| Entidade      | Responsabilidade                    | Principais campos                                  |
+| ------------- | ----------------------------------- | -------------------------------------------------- |
+| **Cliente**   | Pessoa que contrata a mudança       | nome, CPF, telefone, endereço de origem            |
 | **Orçamento** | Proposta de mudança para um cliente | cliente, endereço de destino, valor estimado, data |
-| **Mudança** | Execução de um orçamento aprovado | orçamento, data, status, observações |
+| **Mudança**   | Execução de um orçamento aprovado   | orçamento, data, status, observações               |
 
 ### Regras de negócio mantidas
 
@@ -23,13 +23,12 @@ residenciais e comerciais. O sistema controla três cadastros integrados:
 
 ## 2. Objetivo da evolução
 
-Consolidar o back-end Spring Boot existente com uma nova interface
+Consolidar o back-end Spring Boot existente com uma nova interface com o
 **Angular 22**, sem alterar as classes Java já funcionais:
 
 - manter a API REST e o banco MySQL/H2;
 - manter as telas **Thymeleaf na porta 8080**;
-- criar a interface **Angular na porta 4200** consumindo a API REST;
-- documentar os testes do Postman e os prints das duas interfaces.
+- criar a interface **Angular na porta 4200** consumindo a mesma api;
 
 ## 3. Arquitetura
 
@@ -38,7 +37,7 @@ Navegador
 ├── http://localhost:8080  -> Thymeleaf (Spring Boot)
 └── http://localhost:4200  -> Angular 22
                                  |
-                                 | proxy /clienteapi
+                                 | proxy /clienteapi /orcamentoapi /mudancaapi
                                  v
                           http://127.0.0.1:8080
                                  |
@@ -49,12 +48,17 @@ Navegador
                           MySQL 8 (ou H2 em memória)
 ```
 
-| Aplicação | Porta | Tecnologia |
-|-----------|-------|------------|
-| Back-end + Thymeleaf | 8080 | Spring Boot 4, Spring Data JPA, Lombok, Thymeleaf |
-| Front-end | 4200 | Angular 22 standalone, HttpClient, FormsModule |
-| Banco padrão | — | H2 em memória |
-| Banco opcional | 3306 | MySQL 8 |
+| Aplicação            | Porta | Tecnologia                                             |
+| -------------------- | ----- | ------------------------------------------------------ |
+| Back-end + Thymeleaf | 8080  | Spring Boot 4, Spring Data JPA, Lombok, Thymeleaf      |
+| Front-end            | 4200  | Angular 22 standalone, Router, HttpClient, FormsModule |
+| Banco padrão         | —     | H2 em memória                                          |
+| Banco opcional       | 3306  | MySQL 8                                                |
+
+A interface Angular mantém o **mesmo design das telas Thymeleaf**: o arquivo
+`api/src/main/resources/static/css/estilos.css` foi copiado para
+`frontend-angular/src/styles.css` e o mesmo menu, cabeçalho, painéis, tabelas,
+formulários e mensagens são usados nas quatro telas.
 
 ## 4. Lombok
 
@@ -101,36 +105,33 @@ npx newman run docs/postman/SistemaMudancas-CRUD.postman_collection.json \
 
 Resultado da execução:
 
-| Métrica | Resultado |
-|---------|-----------|
-| Requisições executadas | **15** |
-| Falhas | **0** |
-| Scripts de teste | **15** |
-| Asserções | **27** |
-| Tempo total | ~1,6 s |
+| Métrica                | Resultado |
+| ---------------------- | --------- |
+| Requisições executadas | **15**    |
+| Falhas                 | **0**     |
+| Scripts de teste       | **15**    |
+| Asserções              | **27**    |
+| Tempo total            | ~1,6 s    |
 
 Sequência validada:
 
-| # | Requisição | Status |
-|---|------------|--------|
-| 1 | `POST /clienteapi` | 201 Created |
-| 2 | `GET /clienteapi` | 200 OK |
-| 3 | `GET /clienteapi/{id}` | 200 OK |
-| 4 | `PUT /clienteapi/{id}` | 200 OK |
-| 5 | `POST /orcamentoapi` | 201 Created |
-| 6 | `GET /orcamentoapi` | 200 OK |
-| 7 | `GET /orcamentoapi/{id}` | 200 OK |
-| 8 | `PUT /orcamentoapi/{id}` | 200 OK |
-| 9 | `POST /mudancaapi` | 201 Created |
-| 10 | `GET /mudancaapi` | 200 OK |
-| 11 | `GET /mudancaapi/{id}` | 200 OK |
-| 12 | `PUT /mudancaapi/{id}` | 200 OK |
-| 13 | `DELETE /mudancaapi/{id}` | 204 No Content |
-| 14 | `DELETE /orcamentoapi/{id}` | 204 No Content |
-| 15 | `DELETE /clienteapi/{id}` | 204 No Content |
-
-O relatório completo, com tempos e corpos de resposta, está em
-[`postman/newman-report.json`](postman/newman-report.json).
+| #   | Requisição                  | Status         |
+| --- | --------------------------- | -------------- |
+| 1   | `POST /clienteapi`          | 201 Created    |
+| 2   | `GET /clienteapi`           | 200 OK         |
+| 3   | `GET /clienteapi/{id}`      | 200 OK         |
+| 4   | `PUT /clienteapi/{id}`      | 200 OK         |
+| 5   | `POST /orcamentoapi`        | 201 Created    |
+| 6   | `GET /orcamentoapi`         | 200 OK         |
+| 7   | `GET /orcamentoapi/{id}`    | 200 OK         |
+| 8   | `PUT /orcamentoapi/{id}`    | 200 OK         |
+| 9   | `POST /mudancaapi`          | 201 Created    |
+| 10  | `GET /mudancaapi`           | 200 OK         |
+| 11  | `GET /mudancaapi/{id}`      | 200 OK         |
+| 12  | `PUT /mudancaapi/{id}`      | 200 OK         |
+| 13  | `DELETE /mudancaapi/{id}`   | 204 No Content |
+| 14  | `DELETE /orcamentoapi/{id}` | 204 No Content |
+| 15  | `DELETE /clienteapi/{id}`   | 204 No Content |
 
 ## 6. Evidências das telas Thymeleaf (8080)
 
@@ -146,15 +147,43 @@ O relatório completo, com tempos e corpos de resposta, está em
 
 ![Mudanças no Thymeleaf](telas/thymeleaf-mudancas-8080.png)
 
+### Tela inicial
+
+![Início no Thymeleaf](telas/thymeleaf-inicio-8080.png)
+
 ### Formulário de cliente
 
 ![Formulário de cliente no Thymeleaf](telas/thymeleaf-cliente-form-8080.png)
 
-## 7. Evidências da tela Angular (4200)
+### Formulário de orçamento
 
-### Listagem inicial
+![Formulário de orçamento no Thymeleaf](telas/thymeleaf-orcamento-form-8080.png)
 
-![Lista de clientes no Angular](telas/angular-clientes-4200.png)
+### Formulário de mudança
+
+![Formulário de mudança no Thymeleaf](telas/thymeleaf-mudanca-form-8080.png)
+
+## 7. Evidências da interface Angular (4200)
+
+A interface Angular reproduz as mesmas telas, com os mesmos estilos, menus e
+opções do Thymeleaf. As rotas são `/` (Início), `/clientes`, `/orcamentos` e
+`/mudancas`.
+
+### Tela inicial
+
+![Início no Angular](telas/angular-inicio-4200.png)
+
+### Lista de clientes
+
+![Clientes no Angular](telas/angular-clientes-4200.png)
+
+### Lista de orçamentos
+
+![Orçamentos no Angular](telas/angular-orcamentos-4200.png)
+
+### Lista de mudanças
+
+![Mudanças no Angular](telas/angular-mudancas-4200.png)
 
 ### Filtro local
 
@@ -163,7 +192,7 @@ novamente.
 
 ![Filtro no Angular](telas/angular-filtro-4200.png)
 
-### Cadastro (CREATE)
+### Cadastro de cliente (CREATE)
 
 ![Formulário de cadastro no Angular](telas/angular-cadastro-4200.png)
 
@@ -171,7 +200,7 @@ Após salvar, o Angular envia `POST /clienteapi` e atualiza a lista:
 
 ![Cliente cadastrado no Angular](telas/angular-cadastro-sucesso-4200.png)
 
-### Edição (UPDATE)
+### Edição de cliente (UPDATE)
 
 ![Formulário de edição no Angular](telas/angular-edicao-4200.png)
 
@@ -179,11 +208,20 @@ Após salvar, o Angular envia `PUT /clienteapi/{id}`:
 
 ![Cliente atualizado no Angular](telas/angular-edicao-sucesso-4200.png)
 
-### Exclusão (DELETE)
+### Exclusão de cliente (DELETE)
 
 Após confirmar, o Angular envia `DELETE /clienteapi/{id}`:
 
 ![Cliente excluído no Angular](telas/angular-exclusao-sucesso-4200.png)
+
+### Formulários de orçamento e mudança
+
+Os formulários de orçamento e mudança também seguem o padrão do Thymeleaf,
+carregando os clientes e os orçamentos existentes nos campos de seleção:
+
+![Formulário de orçamento no Angular](telas/angular-orcamento-form-4200.png)
+
+![Formulário de mudança no Angular](telas/angular-mudanca-form-4200.png)
 
 ## 8. Roteiro para reproduzir
 
@@ -209,14 +247,9 @@ npm start
 
 - Angular: <http://127.0.0.1:4200>
 
-O `proxy.conf.json` encaminha `/clienteapi` para `http://127.0.0.1:8080`,
-evitando problemas de CORS durante o desenvolvimento.
-
-### Postman/newman
-
-```bash
-npx newman run docs/postman/SistemaMudancas-CRUD.postman_collection.json
-```
+O `proxy.conf.json` encaminha `/clienteapi`, `/orcamentoapi` e `/mudancaapi`
+para `http://127.0.0.1:8080`, evitando problemas de CORS durante o
+desenvolvimento.
 
 ## 9. Estrutura da entrega
 
@@ -229,13 +262,17 @@ sistemamudancas/
 │   └── pom.xml
 ├── frontend-angular/             # Angular 22 (sem node_modules)
 │   ├── proxy.conf.json
-│   └── src/app/
-│       ├── models/cliente.model.ts
-│       ├── services/cliente.ts
-│       └── clientes/
-│           ├── clientes.ts
-│           ├── clientes.html
-│           └── clientes.css
+│   └── src/
+│       ├── styles.css            # CSS idêntico ao do Thymeleaf
+│       └── app/
+│           ├── app.routes.ts
+│           ├── nav/              # menu compartilhado
+│           ├── inicio/           # cartões com totais
+│           ├── clientes/         # CRUD de clientes
+│           ├── orcamentos/       # CRUD de orçamentos
+│           ├── mudancas/         # CRUD de mudanças
+│           ├── models/
+│           └── services/
 ├── docs/
 │   ├── README.md
 │   ├── postman/
@@ -245,11 +282,10 @@ sistemamudancas/
 
 ## 10. Considerações
 
-- As classes Java da API não foram alteradas nesta etapa; o Angular consome os
-  mesmos endpoints já usados pelo Postman e pelo Thymeleaf.
-- A interface Angular implementa o CRUD completo de **clientes**, seguindo o
-  mesmo padrão visual e didático das telas Thymeleaf.
-- Os cadastros de orçamentos e mudanças continuam disponíveis na API REST e nas
-  telas Thymeleaf; o mesmo padrão de Model/Service/Component pode ser replicado
-  para essas entidades.
-- O `node_modules` não faz parte da entrega; ele é recriado com `npm install`.
+- As classes Java da API não foram alteradas nesta etapa como o senhor pediu e o Angular consome os
+  mesmos endpoints já usados no Postman e no Thymeleaf.
+- A interface Angular implementa o CRUD completo de **clientes**,
+  **orçamentos** e **mudanças**, além da tela **Início**, seguindo o mesmo
+  padrão visual, os mesmos menus e as mesmas opções das telas Thymeleaf.
+- O `styles.css` do Angular é uma cópia do CSS do Thymeleaf, por isso
+  as duas interfaces têm a mesma aparência.

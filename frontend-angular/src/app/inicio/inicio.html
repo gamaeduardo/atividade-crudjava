@@ -1,0 +1,33 @@
+<main class="container">
+  <header class="cabecalho">
+    <div>
+      <h1>Sistema de Mudanças</h1>
+    </div>
+    <div class="cabecalho-acoes">
+      <a class="botao extra" routerLink="/clientes" [queryParams]="{ novo: 1 }">+ Novo cliente</a>
+      <a class="botao principal" routerLink="/orcamentos" [queryParams]="{ novo: 1 }"
+        >+ Novo orçamento</a
+      >
+    </div>
+  </header>
+
+  <app-nav />
+
+  <section class="grade">
+    <a class="cartao" routerLink="/clientes">
+      <span class="numero">{{ totalClientes }}</span>
+      <span class="rotulo">Clientes</span>
+      <span class="seta">Gerenciar clientes →</span>
+    </a>
+    <a class="cartao" routerLink="/orcamentos">
+      <span class="numero">{{ totalOrcamentos }}</span>
+      <span class="rotulo">Orçamentos</span>
+      <span class="seta">Gerenciar orçamentos →</span>
+    </a>
+    <a class="cartao" routerLink="/mudancas">
+      <span class="numero">{{ totalMudancas }}</span>
+      <span class="rotulo">Mudanças</span>
+      <span class="seta">Gerenciar mudanças →</span>
+    </a>
+  </section>
+</main>
